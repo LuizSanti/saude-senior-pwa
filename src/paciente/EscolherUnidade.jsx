@@ -8,6 +8,7 @@ function EscolherUnidade({
   aoVoltar,
   aoSelecionar,
   aoNavegar,
+  sandbox = false,
 }) {
   const itemSelecionado = exame || especialidade
   const [opcoes, setOpcoes] = useState([])
@@ -22,7 +23,7 @@ function EscolherUnidade({
       setCarregando(true)
       setErro('')
       try {
-        const clinicas = await listarClinicas()
+        const clinicas = await listarClinicas({ sandbox })
         if (ativa) setOpcoes(clinicas.filter((item) => item.ativo))
       } catch (error) {
         if (ativa) setErro(error.message)
@@ -35,7 +36,7 @@ function EscolherUnidade({
     return () => {
       ativa = false
     }
-  }, [tentativa])
+  }, [sandbox, tentativa])
 
   return (
     <TelaEscolha
@@ -51,6 +52,7 @@ function EscolherUnidade({
       aoVoltar={aoVoltar}
       aoSelecionar={aoSelecionar}
       aoNavegar={aoNavegar}
+      mostrarBarraNavegacao={!sandbox}
     />
   )
 }

@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import TelaEscolha from '../components/TelaEscolha'
 import { listarEspecialidades } from '../services/agendamentoService'
 
-function EscolherEspecialidade({ aoVoltar, aoSelecionar, aoNavegar }) {
+function EscolherEspecialidade({
+  aoVoltar,
+  aoSelecionar,
+  aoNavegar,
+  sandbox = false,
+}) {
   const [opcoes, setOpcoes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -15,7 +20,7 @@ function EscolherEspecialidade({ aoVoltar, aoSelecionar, aoNavegar }) {
       setCarregando(true)
       setErro('')
       try {
-        const especialidades = await listarEspecialidades()
+        const especialidades = await listarEspecialidades({ sandbox })
         if (ativa) {
           setOpcoes(especialidades.filter((item) => item.ativo))
         }
@@ -30,7 +35,7 @@ function EscolherEspecialidade({ aoVoltar, aoSelecionar, aoNavegar }) {
     return () => {
       ativa = false
     }
-  }, [tentativa])
+  }, [sandbox, tentativa])
 
   return (
     <TelaEscolha
@@ -47,6 +52,7 @@ function EscolherEspecialidade({ aoVoltar, aoSelecionar, aoNavegar }) {
       aoVoltar={aoVoltar}
       aoSelecionar={aoSelecionar}
       aoNavegar={aoNavegar}
+      mostrarBarraNavegacao={!sandbox}
     />
   )
 }

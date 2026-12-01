@@ -19,6 +19,7 @@ function TelaEscolha({
   aoVoltar,
   aoSelecionar,
   aoNavegar,
+  mostrarBarraNavegacao = true,
   children,
 }) {
   return (
@@ -83,7 +84,7 @@ function TelaEscolha({
         />
       )}
 
-      <BarraNavegacao aoNavegar={aoNavegar} />
+      {mostrarBarraNavegacao && <BarraNavegacao aoNavegar={aoNavegar} />}
     </main>
   )
 }
