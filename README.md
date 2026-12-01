@@ -305,8 +305,9 @@ Com `VITE_USE_MOCK=false`, `src/services/authService.js` e `src/services/agendam
 | `login(email, senha)` | `POST {VITE_API_URL}/auth/login` | `{ email, senha }` | `{ token, tipoUsuario }` ou `{ token, usuario: { tipoUsuario, ... } }` |
 | `cadastrar(dados)` | `POST {VITE_API_URL}/auth/cadastro` | `{ nome, email, senha, telefone, cpf, dataNascimento }` | dados do usuário criado |
 | especialidades | `GET {VITE_API_URL}/especialidades` | — | lista de especialidades ativas |
-| unidades e profissionais | `GET {VITE_API_URL}/clinicas`, `GET {VITE_API_URL}/profissionais` | — | listas de unidades e profissionais |
-| horários | `GET {VITE_API_URL}/disponibilidades?data=AAAA-MM-DD&clinicaId=...&especialidadeId=...` | — | horários disponíveis |
+| unidades e profissionais | `GET {VITE_API_URL}/clinicas`, `GET {VITE_API_URL}/profissionais` | — | listas de unidades e profissionais reais |
+| profissionais demonstrativos | `GET {VITE_API_URL}/profissionais?demonstrativo=true` | — | profissionais marcados para demonstração |
+| horários | `GET {VITE_API_URL}/disponibilidades?data=AAAA-MM-DD&clinicaId=...&especialidadeId=...` | — | horários reais; demonstração usa também `demonstrativo=true` |
 | confirmar consulta | `POST {VITE_API_URL}/agendamentos` | `{ disponibilidadeId }` | consulta confirmada e código |
 | minhas consultas | `GET {VITE_API_URL}/agendamentos/me` | — | consultas do paciente autenticado |
 | cancelar consulta | `PATCH {VITE_API_URL}/agendamentos/{id}/cancelar` | — | consulta atualizada |
@@ -322,13 +323,15 @@ Em produção, o banco também precisa conter especialidades e exames ativos par
 
 ### Indicadores administrativos
 
-A rota `/admin/indicadores` apresenta o total de agendamentos, a distribuição por especialidade e a taxa de cancelamento, com filtros de período e especialidade. A taxa é calculada como cancelados divididos pelo total do recorte. O modo **Dados da aplicação** consulta `/agendamentos/admin`; **Base sintética para demonstração** usa `src/data/agendamentos-dashboard-demo.csv`, que também pode ser baixado pela tela. Essa base contém registros fictícios de 02/10/2026 a 26/11/2026 e não representa pacientes ou operação real.
+A rota `/admin/indicadores` apresenta o total de agendamentos, a distribuição por especialidade e a taxa de cancelamento, com filtros de período e especialidade. A taxa é calculada como cancelados divididos pelo total do recorte. O modo **Dados da aplicação** consulta `/agendamentos/admin`; **Base sintética para demonstração** usa `src/data/agendamentos-dashboard-demo.csv`, que também pode ser baixado pela tela. A rota pública `/demonstracao/indicadores` exibe somente essa base sintética, sem login nem chamadas à API. A base contém registros fictícios de 02/10/2026 a 26/11/2026 e não representa pacientes ou operação real.
 
 Validação da base sintética: 24 registros com IDs únicos e campos preenchidos; 10 confirmados, 8 realizados e 6 cancelados. No período completo, a taxa é `6 ÷ 24 = 25%`. Filtrando Cardiologia, são 8 registros, 1 cancelamento e taxa de `1 ÷ 8 = 12,5%`. Durante a conferência, um teste encontrou uma divergência na quantidade de cancelamentos da base; o registro foi corrigido e os totais foram recalculados.
 
 O backend atual usa `PACIENTE`, `PROFISSIONAL` e `ADMIN`; o front converte `ADMIN` para `ADMINISTRADOR` nas rotas. O cadastro correto de paciente cria também o registro necessário para agendamentos.
 
 No modo real, o agendamento usa o token do paciente autenticado. O backend precisa ter disponibilidade ativa para a data, unidade e especialidade selecionadas, além de vínculos válidos nas tabelas `profissional_clinica`, `profissional_especialidade` e `clinica_especialidade`. Profissionais podem cadastrar períodos futuros pela seção **Agenda**; cada período é dividido em horários de 30 minutos. Sem horários válidos, o front exibe estado vazio e não simula uma confirmação.
+
+Na rota protegida `/demonstracao/agendamento`, um paciente autenticado pode testar o fluxo com profissionais e horários sintéticos carregados da API. A tela identifica o modo demonstrativo. O backend grava essas reservas com a marca de demonstração e as omite das agendas operacionais; a resposta da reserva inclui o código de confirmação. A base precisa ser preparada pelo backend conforme a documentação de `seed_demo.sql`.
 
 Com `VITE_USE_MOCK=true`, os fluxos de consulta e exame usam dados e horários de demonstração e exibem um código `DEMO`; essas confirmações não são enviadas nem salvas no backend.
 
