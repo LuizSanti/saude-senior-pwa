@@ -1,0 +1,47 @@
+.demonstracao-indicadores {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  background: #f5f8f6;
+}
+
+.demonstracao-indicadores-topo {
+  display: grid;
+  gap: 8px;
+  min-height: 160px;
+  padding: 24px max(20px, calc((100% - 900px) / 2));
+  color: #fff;
+  background: var(--verde);
+  border-radius: 0 0 20px 20px;
+}
+
+.demonstracao-indicadores-topo p {
+  font-weight: 700;
+}
+
+.demonstracao-indicadores-topo h1 {
+  font-size: clamp(25px, 6vw, 34px);
+  line-height: 1.2;
+}
+
+.demonstracao-indicadores-topo span {
+  max-width: 720px;
+  line-height: 1.5;
+}
+
+.demonstracao-indicadores-conteudo {
+  display: grid;
+  gap: 16px;
+  width: min(100% - 32px, 900px);
+  margin: 22px auto 0;
+}
+
+.demonstracao-indicadores-agendamento {
+  justify-self: start;
+  padding: 12px 16px;
+  color: #fff;
+  background: var(--verde);
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}

@@ -44,9 +44,10 @@ export async function listarClinicas() {
   return requisitarApi('/clinicas')
 }
 
-export async function listarProfissionais() {
+export async function listarProfissionais({ demonstrativo = false } = {}) {
   if (USE_MOCK) return profissionaisMock
-  return requisitarApi('/profissionais')
+  const query = demonstrativo ? '?demonstrativo=true' : ''
+  return requisitarApi(`/profissionais${query}`)
 }
 
 export async function listarExames() {
@@ -58,6 +59,7 @@ export async function listarDisponibilidades({
   data,
   clinicaId,
   especialidadeId,
+  demonstrativo = false,
 }) {
   if (USE_MOCK) {
     const horario = {
@@ -68,6 +70,7 @@ export async function listarDisponibilidades({
       data,
       horaInicio: '09:00:00',
       horaFim: '09:30:00',
+      demonstrativo,
     }
 
     return horarioFuturo(data, horario.horaInicio) &&
@@ -81,6 +84,7 @@ export async function listarDisponibilidades({
     clinicaId: String(clinicaId),
     especialidadeId: String(especialidadeId),
   })
+  if (demonstrativo) parametros.set('demonstrativo', 'true')
   return requisitarApi(`/disponibilidades?${parametros}`)
 }
 
@@ -133,6 +137,7 @@ export async function agendarConsulta(disponibilidade) {
       id,
       codigoConfirmacao: `DEMO-${String(timestamp).slice(-6)}`,
       status: 'CONFIRMADO',
+      demonstrativo: disponibilidade.demonstrativo === true,
       profissionalId: disponibilidade.profissionalId,
       clinicaId: disponibilidade.clinicaId,
       especialidadeId: disponibilidade.especialidadeId,
