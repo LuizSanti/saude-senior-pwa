@@ -29,6 +29,7 @@ function EscolherProfissional({
   aoVoltar,
   aoIrInicio,
   aoVerConsultas,
+  demonstrativo = false,
 }) {
   const [data, setData] = useState(dataLocalAtual)
   const [profissionais, setProfissionais] = useState([])
@@ -46,7 +47,7 @@ function EscolherProfissional({
   useEffect(() => {
     let ativa = true
 
-    listarProfissionais()
+    listarProfissionais({ demonstrativo })
       .then((resultado) => {
         if (ativa) setProfissionais(resultado.filter((item) => item.ativo))
       })
@@ -57,7 +58,7 @@ function EscolherProfissional({
     return () => {
       ativa = false
     }
-  }, [])
+  }, [demonstrativo])
 
   useEffect(() => {
     let ativa = true
@@ -72,6 +73,7 @@ function EscolherProfissional({
           data,
           clinicaId: unidade.id,
           especialidadeId: especialidade.id,
+          demonstrativo,
         })
         if (ativa) setDisponibilidades(resultado)
       } catch (error) {
@@ -85,7 +87,7 @@ function EscolherProfissional({
     return () => {
       ativa = false
     }
-  }, [data, especialidade.id, tentativaHorarios, unidade.id])
+  }, [data, demonstrativo, especialidade.id, tentativaHorarios, unidade.id])
 
   async function confirmarAgendamento() {
     if (!disponibilidadeSelecionada) return
@@ -110,57 +112,83 @@ function EscolherProfissional({
 
   if (agendamento) {
     return (
-      <main className="agendamento-confirmado">
-        <section role="status">
-          <h1>Consulta agendada!</h1>
-          <p>{formatarDataHora(agendamento.inicio)}</p>
-          <p>
-            {profissionalPorId.get(agendamento.profissionalId)?.nome ||
-              'Profissional selecionado'}
+      <>
+        {demonstrativo && (
+          <p className="aviso-agendamento-demonstrativo" role="note">
+            Reserva demonstrativa: este agendamento foi separado das agendas
+            reais.
           </p>
-          <p>{unidade.nome}</p>
-          <p>
-            Código de confirmação:{' '}
-            <strong>{agendamento.codigoConfirmacao}</strong>
-          </p>
-          <button type="button" onClick={aoVerConsultas}>
-            Ver minhas consultas
-          </button>
-          <button type="button" className="agendamento-voltar-inicio" onClick={aoIrInicio}>
-            Voltar ao início
-          </button>
-        </section>
-      </main>
+        )}
+        <main className="agendamento-confirmado">
+          <section role="status">
+            <h1>Consulta agendada!</h1>
+            <p>{formatarDataHora(agendamento.inicio)}</p>
+            <p>
+              {profissionalPorId.get(agendamento.profissionalId)?.nome ||
+                'Profissional selecionado'}
+            </p>
+            <p>{unidade.nome}</p>
+            <p>
+              Código de confirmação:{' '}
+              <strong>{agendamento.codigoConfirmacao}</strong>
+            </p>
+            {demonstrativo ? (
+              <button type="button" onClick={aoIrInicio}>
+                Concluir demonstração
+              </button>
+            ) : (
+              <button type="button" onClick={aoVerConsultas}>
+                Ver minhas consultas
+              </button>
+            )}
+            <button
+              type="button"
+              className="agendamento-voltar-inicio"
+              onClick={aoIrInicio}
+            >
+              Voltar ao início
+            </button>
+          </section>
+        </main>
+      </>
     )
   }
 
   return (
-    <CalendarioAgendamento
-      data={data}
-      aoMudarData={(novaData) => {
-        setData(novaData)
-        setErroAgendamento('')
-      }}
-      horarios={disponibilidades}
-      horarioSelecionadoId={disponibilidadeSelecionada?.id}
-      aoSelecionarHorario={(horario) => {
-        setDisponibilidadeSelecionada(horario)
-        setErroAgendamento('')
-      }}
-      carregando={carregando}
-      erro={erro}
-      aviso={
-        erroProfissionais
-          ? 'Os horários foram carregados, mas não foi possível buscar os dados dos profissionais.'
-          : ''
-      }
-      erroAgendamento={erroAgendamento}
-      mensagemVazia="Não há horários disponíveis para esta unidade e especialidade nesta data."
-      aoTentarNovamente={() => setTentativaHorarios((valor) => valor + 1)}
-      aoConfirmar={confirmarAgendamento}
-      confirmando={confirmando}
-      aoVoltar={aoVoltar}
-    />
+    <>
+      {demonstrativo && (
+        <p className="aviso-agendamento-demonstrativo" role="note">
+          Modo demonstrativo: profissionais e horários são sintéticos. As
+          reservas não aparecem nas agendas reais.
+        </p>
+      )}
+      <CalendarioAgendamento
+        data={data}
+        aoMudarData={(novaData) => {
+          setData(novaData)
+          setErroAgendamento('')
+        }}
+        horarios={disponibilidades}
+        horarioSelecionadoId={disponibilidadeSelecionada?.id}
+        aoSelecionarHorario={(horario) => {
+          setDisponibilidadeSelecionada(horario)
+          setErroAgendamento('')
+        }}
+        carregando={carregando}
+        erro={erro}
+        aviso={
+          erroProfissionais
+            ? 'Os horários foram carregados, mas não foi possível buscar os dados dos profissionais.'
+            : ''
+        }
+        erroAgendamento={erroAgendamento}
+        mensagemVazia="Não há horários disponíveis para esta unidade e especialidade nesta data."
+        aoTentarNovamente={() => setTentativaHorarios((valor) => valor + 1)}
+        aoConfirmar={confirmarAgendamento}
+        confirmando={confirmando}
+        aoVoltar={aoVoltar}
+      />
+    </>
   )
 }
 

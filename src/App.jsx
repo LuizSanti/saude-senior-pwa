@@ -6,6 +6,8 @@ import Inicio from './paciente/Inicio'
 import PerfilPaciente from './paciente/PerfilPaciente'
 import BuscarClinicaEspecialidade from './paciente/BuscarClinicaEspecialidade'
 import PainelGestao from './gestao/PainelGestao'
+import DemonstracaoIndicadores from './gestao/DemonstracaoIndicadores'
+import DemonstracaoAgendamentoInicio from './paciente/DemonstracaoAgendamentoInicio'
 import EscolherEspecialidade from './paciente/EscolherEspecialidade'
 import EscolherExame from './paciente/EscolherExame'
 import EscolherUnidade from './paciente/EscolherUnidade'
@@ -42,8 +44,16 @@ function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/cadastro" element={<Cadastro />} />
+      <Route
+        path="/demonstracao/indicadores"
+        element={<DemonstracaoIndicadores />}
+      />
 
       <Route element={<RotaProtegida perfis={['PACIENTE']} />}>
+        <Route
+          path="/demonstracao/agendamento"
+          element={<DemonstracaoAgendamentoInicio />}
+        />
         <Route path="/inicio" element={<Inicio aoNavegar={navegarPelaBarra} />} />
         <Route
           path="/perfil"
@@ -156,6 +166,7 @@ function App() {
               <EscolherProfissional
                 especialidade={selecao.especialidade}
                 unidade={selecao.unidade}
+                demonstrativo={Boolean(selecao.demonstrativo)}
                 aoVoltar={() => {
                   if (selecao.origemBusca === 'clinica') {
                     navigate('/especialidade', {
@@ -170,6 +181,7 @@ function App() {
                   navigate('/unidade', {
                     state: {
                       especialidade: selecao.especialidade,
+                      ...(selecao.demonstrativo && { demonstrativo: true }),
                       ...(selecao.origemBusca && {
                         origemBusca: selecao.origemBusca,
                         termoBusca: selecao.termoBusca,

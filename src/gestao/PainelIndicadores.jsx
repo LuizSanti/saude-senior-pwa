@@ -15,16 +15,20 @@ const formatarPercentual = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 })
 
-function PainelIndicadores() {
-  const [fonte, setFonte] = useState('api')
+function PainelIndicadores({ somenteDemonstracao = false }) {
+  const [fonte, setFonte] = useState(
+    somenteDemonstracao ? 'demo' : 'api'
+  )
   const [agendamentosApi, setAgendamentosApi] = useState([])
-  const [carregando, setCarregando] = useState(true)
+  const [carregando, setCarregando] = useState(!somenteDemonstracao)
   const [erro, setErro] = useState('')
   const [dataInicio, setDataInicio] = useState('')
   const [dataFim, setDataFim] = useState('')
   const [especialidade, setEspecialidade] = useState('')
 
   useEffect(() => {
+    if (somenteDemonstracao) return
+
     let ativo = true
 
     listarAgendamentosAdmin()
@@ -48,7 +52,7 @@ function PainelIndicadores() {
     return () => {
       ativo = false
     }
-  }, [])
+  }, [somenteDemonstracao])
 
   const registros = fonte === 'demo' ? BASE_DEMONSTRACAO : agendamentosApi
   const especialidades = useMemo(
@@ -91,22 +95,24 @@ function PainelIndicadores() {
           Acompanhe o volume de agendamentos, compare especialidades e observe
           cancelamentos para apoiar a avaliação da oferta de horários.
         </p>
-        <div className="indicadores-origens" aria-label="Fonte dos dados">
-          <button
-            type="button"
-            aria-pressed={fonte === 'api'}
-            onClick={() => setFonte('api')}
-          >
-            Dados da aplicação
-          </button>
-          <button
-            type="button"
-            aria-pressed={fonte === 'demo'}
-            onClick={() => setFonte('demo')}
-          >
-            Base sintética para demonstração
-          </button>
-        </div>
+        {!somenteDemonstracao && (
+          <div className="indicadores-origens" aria-label="Fonte dos dados">
+            <button
+              type="button"
+              aria-pressed={fonte === 'api'}
+              onClick={() => setFonte('api')}
+            >
+              Dados da aplicação
+            </button>
+            <button
+              type="button"
+              aria-pressed={fonte === 'demo'}
+              onClick={() => setFonte('demo')}
+            >
+              Base sintética para demonstração
+            </button>
+          </div>
+        )}
         <small>
           {fonte === 'demo'
             ? `Dados sintéticos, criados para a atividade; não representam pacientes nem a operação real. Período da base: ${periodoBase}.`

@@ -1,0 +1,39 @@
+.demonstracao-agendamento-inicio {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: #f5f8f6;
+}
+
+.demonstracao-agendamento-inicio section {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(21 69 44 / 8%);
+}
+
+.demonstracao-agendamento-inicio h1 {
+  color: var(--verde);
+  font-size: clamp(24px, 6vw, 32px);
+}
+
+.demonstracao-agendamento-inicio p {
+  line-height: 1.6;
+}
+
+.demonstracao-agendamento-inicio-botao {
+  display: inline-flex;
+  justify-content: center;
+  padding: 14px 20px;
+  color: #fff;
+  background: var(--verde);
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}

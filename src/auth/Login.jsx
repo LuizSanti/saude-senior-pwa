@@ -39,7 +39,7 @@ function Login() {
       if (!destino) {
         throw new Error('Não foi possível identificar o perfil deste usuário.')
       }
-      navigate(destino)
+      navigate(location.state?.from?.pathname || destino)
     } catch (err) {
       setErroGeral(
         err instanceof Error
