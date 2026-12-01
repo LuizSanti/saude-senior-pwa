@@ -10,7 +10,7 @@ export const especialidadesMock = [
 
 export const clinicasMock = [
   { id: 1, nome: 'Hospital Esperança', ativo: true },
-  { id: 2, nome: 'Hospital dos Veios', ativo: true },
+  { id: 2, nome: 'Hospital da Restauração', ativo: true },
   { id: 3, nome: 'UPA Nossa Senhora Terezinha', ativo: true },
   { id: 4, nome: 'Clínica Joana Bezerra', ativo: true },
 ]

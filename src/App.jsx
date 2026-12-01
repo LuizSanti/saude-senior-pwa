@@ -48,12 +48,12 @@ function App() {
         path="/demonstracao/indicadores"
         element={<DemonstracaoIndicadores />}
       />
+      <Route
+        path="/demonstracao/agendamento"
+        element={<DemonstracaoAgendamentoInicio />}
+      />
 
       <Route element={<RotaProtegida perfis={['PACIENTE']} />}>
-        <Route
-          path="/demonstracao/agendamento"
-          element={<DemonstracaoAgendamentoInicio />}
-        />
         <Route path="/inicio" element={<Inicio aoNavegar={navegarPelaBarra} />} />
         <Route
           path="/perfil"
