@@ -34,18 +34,21 @@ function consultaMockConflita(disponibilidade) {
   )
 }
 
-export async function listarEspecialidades() {
-  if (USE_MOCK) return especialidadesMock
+export async function listarEspecialidades({ sandbox = false } = {}) {
+  if (USE_MOCK || sandbox) return especialidadesMock
   return requisitarApi('/especialidades')
 }
 
-export async function listarClinicas() {
-  if (USE_MOCK) return clinicasMock
+export async function listarClinicas({ sandbox = false } = {}) {
+  if (USE_MOCK || sandbox) return clinicasMock
   return requisitarApi('/clinicas')
 }
 
-export async function listarProfissionais({ demonstrativo = false } = {}) {
-  if (USE_MOCK) return profissionaisMock
+export async function listarProfissionais({
+  demonstrativo = false,
+  sandbox = false,
+} = {}) {
+  if (USE_MOCK || sandbox) return profissionaisMock
   const query = demonstrativo ? '?demonstrativo=true' : ''
   return requisitarApi(`/profissionais${query}`)
 }
@@ -60,8 +63,9 @@ export async function listarDisponibilidades({
   clinicaId,
   especialidadeId,
   demonstrativo = false,
+  sandbox = false,
 }) {
-  if (USE_MOCK) {
+  if (USE_MOCK || sandbox) {
     const horario = {
       id: `demo-consulta-${clinicaId}-${especialidadeId}-${data}`,
       profissionalId: 1,
@@ -122,8 +126,8 @@ export async function listarDisponibilidadesExame({
   return requisitarApi(`/disponibilidades-exame?${parametros}`)
 }
 
-export async function agendarConsulta(disponibilidade) {
-  if (USE_MOCK) {
+export async function agendarConsulta(disponibilidade, { sandbox = false } = {}) {
+  if (USE_MOCK || sandbox) {
     if (
       !horarioFuturo(disponibilidade.data, disponibilidade.horaInicio) ||
       consultaMockConflita(disponibilidade)

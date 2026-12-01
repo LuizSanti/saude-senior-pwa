@@ -7,8 +7,9 @@ import {
 } from '../services/agendamentoService'
 import './EscolherProfissional.css'
 
-function dataLocalAtual() {
+function dataLocalAtual(diasAdicionais = 0) {
   const hoje = new Date()
+  hoje.setDate(hoje.getDate() + diasAdicionais)
   const ano = hoje.getFullYear()
   const mes = String(hoje.getMonth() + 1).padStart(2, '0')
   const dia = String(hoje.getDate()).padStart(2, '0')
@@ -29,9 +30,13 @@ function EscolherProfissional({
   aoVoltar,
   aoIrInicio,
   aoVerConsultas,
+  aoAgendamentoConfirmado,
   demonstrativo = false,
+  sandbox = false,
 }) {
-  const [data, setData] = useState(dataLocalAtual)
+  const [data, setData] = useState(() =>
+    dataLocalAtual(sandbox ? 1 : 0)
+  )
   const [profissionais, setProfissionais] = useState([])
   const [erroProfissionais, setErroProfissionais] = useState('')
   const [disponibilidades, setDisponibilidades] = useState([])
@@ -47,7 +52,7 @@ function EscolherProfissional({
   useEffect(() => {
     let ativa = true
 
-    listarProfissionais({ demonstrativo })
+    listarProfissionais({ demonstrativo, sandbox })
       .then((resultado) => {
         if (ativa) setProfissionais(resultado.filter((item) => item.ativo))
       })
@@ -58,7 +63,7 @@ function EscolherProfissional({
     return () => {
       ativa = false
     }
-  }, [demonstrativo])
+  }, [demonstrativo, sandbox])
 
   useEffect(() => {
     let ativa = true
@@ -74,6 +79,7 @@ function EscolherProfissional({
           clinicaId: unidade.id,
           especialidadeId: especialidade.id,
           demonstrativo,
+          sandbox,
         })
         if (ativa) setDisponibilidades(resultado)
       } catch (error) {
@@ -87,7 +93,14 @@ function EscolherProfissional({
     return () => {
       ativa = false
     }
-  }, [data, demonstrativo, especialidade.id, tentativaHorarios, unidade.id])
+  }, [
+    data,
+    demonstrativo,
+    especialidade.id,
+    sandbox,
+    tentativaHorarios,
+    unidade.id,
+  ])
 
   async function confirmarAgendamento() {
     if (!disponibilidadeSelecionada) return
@@ -95,8 +108,22 @@ function EscolherProfissional({
     setConfirmando(true)
     setErroAgendamento('')
     try {
-      const resultado = await agendarConsulta(disponibilidadeSelecionada)
+      const resultado = await agendarConsulta(disponibilidadeSelecionada, {
+        sandbox,
+      })
       setAgendamento(resultado)
+      if (sandbox) {
+        aoAgendamentoConfirmado?.({
+          ...resultado,
+          profissionalNome:
+            profissionais.find(
+              (profissional) =>
+                profissional.id === resultado.profissionalId
+            )?.nome || 'Profissional selecionado',
+          clinicaNome: unidade.nome,
+          especialidadeNome: especialidade.nome,
+        })
+      }
     } catch (error) {
       setErroAgendamento(error.message)
       setDisponibilidadeSelecionada(null)
@@ -115,8 +142,9 @@ function EscolherProfissional({
       <>
         {demonstrativo && (
           <p className="aviso-agendamento-demonstrativo" role="note">
-            Reserva demonstrativa: este agendamento foi separado das agendas
-            reais.
+            {sandbox
+              ? 'Reserva simulada: nenhum agendamento foi enviado ou gravado no sistema.'
+              : 'Reserva demonstrativa: este agendamento foi separado das agendas reais.'}
           </p>
         )}
         <main className="agendamento-confirmado">
@@ -133,9 +161,24 @@ function EscolherProfissional({
               <strong>{agendamento.codigoConfirmacao}</strong>
             </p>
             {demonstrativo ? (
-              <button type="button" onClick={aoIrInicio}>
-                Concluir demonstração
-              </button>
+              sandbox ? (
+                <>
+                  <button type="button" onClick={aoVerConsultas}>
+                    Ver consultas agendadas
+                  </button>
+                  <button
+                    type="button"
+                    className="agendamento-voltar-inicio"
+                    onClick={aoIrInicio}
+                  >
+                    Concluir demonstração
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={aoIrInicio}>
+                  Concluir demonstração
+                </button>
+              )
             ) : (
               <button type="button" onClick={aoVerConsultas}>
                 Ver minhas consultas
@@ -158,8 +201,9 @@ function EscolherProfissional({
     <>
       {demonstrativo && (
         <p className="aviso-agendamento-demonstrativo" role="note">
-          Modo demonstrativo: profissionais e horários são sintéticos. As
-          reservas não aparecem nas agendas reais.
+          {sandbox
+            ? 'Sandbox público: profissionais, horários e reservas são simulados neste navegador.'
+            : 'Modo demonstrativo: profissionais e horários são sintéticos. As reservas não aparecem nas agendas reais.'}
         </p>
       )}
       <CalendarioAgendamento

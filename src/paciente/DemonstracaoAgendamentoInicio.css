@@ -33,7 +33,73 @@
   padding: 14px 20px;
   color: #fff;
   background: var(--verde);
+  border: 0;
   border-radius: 10px;
+  font: inherit;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
+}
+
+.demonstracao-agendamento-inicio-botao-secundario,
+.demonstracao-consultas-voltar {
+  min-height: 46px;
+  padding: 10px 16px;
+  color: var(--verde-escuro);
+  background: #fff;
+  border: 1px solid var(--verde);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demonstracao-consultas {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: start center;
+  padding: 24px;
+  background: #f5f8f6;
+}
+
+.demonstracao-consultas section {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(21 69 44 / 8%);
+}
+
+.demonstracao-consultas h1 {
+  color: var(--verde);
+  font-size: clamp(24px, 6vw, 32px);
+}
+
+.demonstracao-consultas p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.demonstracao-consultas-lista {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.demonstracao-consultas-lista article {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  background: #f7faf8;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+}
+
+.demonstracao-consultas-lista h2 {
+  color: var(--verde-escuro);
+  font-size: 19px;
 }
