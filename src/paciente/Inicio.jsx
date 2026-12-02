@@ -174,10 +174,14 @@ function Inicio({ aoNavegar }) {
         </button>
       </section>
 
-      <section className="inicio-triagem" aria-label="Triagem com IA">
-        <h2>Triagem com IA</h2>
-        <p>Descreva seus sintomas para a triagem inicial</p>
-      </section>
+      <button
+        type="button"
+        className="inicio-triagem"
+        onClick={() => navigate('/pre-triagem')}
+      >
+        <h2>Pré-triagem</h2>
+        <p>Descreva seus sintomas para receber orientação inicial</p>
+      </button>
 
       <section className="inicio-proxima" aria-labelledby="titulo-proxima">
         <h2 id="titulo-proxima" className="inicio-proxima-titulo">

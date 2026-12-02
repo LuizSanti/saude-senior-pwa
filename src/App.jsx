@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import Login from './auth/Login'
 import Cadastro from './auth/Cadastro'
 import Inicio from './paciente/Inicio'
+import PreTriagem from './paciente/PreTriagem'
 import PerfilPaciente from './paciente/PerfilPaciente'
 import BuscarClinicaEspecialidade from './paciente/BuscarClinicaEspecialidade'
 import PainelGestao from './gestao/PainelGestao'
@@ -55,6 +56,18 @@ function App() {
 
       <Route element={<RotaProtegida perfis={['PACIENTE']} />}>
         <Route path="/inicio" element={<Inicio aoNavegar={navegarPelaBarra} />} />
+        <Route
+          path="/pre-triagem"
+          element={
+            <PreTriagem
+              aoVoltar={() => navigate('/inicio')}
+              aoNavegar={navegarPelaBarra}
+              aoSelecionarEspecialidade={(especialidade) =>
+                navigate('/unidade', { state: { especialidade } })
+              }
+            />
+          }
+        />
         <Route
           path="/perfil"
           element={<PerfilPaciente aoNavegar={navegarPelaBarra} />}
