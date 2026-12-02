@@ -233,7 +233,8 @@ Observações:
 
 ### Área do paciente
 
-- **Inicio (Home)**: avatar com iniciais, saudação com os dois primeiros nomes, atalhos, busca de clínicas/especialidades, triagem visual e cartão da próxima consulta confirmada carregada da API.
+- **Inicio (Home)**: avatar com iniciais, saudação com os dois primeiros nomes, atalhos, busca de clínicas/especialidades, acesso à pré-triagem e cartão da próxima consulta confirmada carregada da API.
+- **Pré-triagem**: envia sintomas à API autenticada e apresenta especialidades sugeridas, prioridade, resumo e aviso de orientação inicial; a aplicação não faz diagnóstico.
 - **BuscarClinicaEspecialidade**: pesquisa combinada de clínicas e especialidades com navegação para o fluxo de agendamento correspondente.
 - **TelaEscolha**: esqueleto das telas de escolha (botão voltar, título, subtítulo, indicador de 3 etapas com `role="progressbar"`, conteúdo e barra de navegação). Renderiza `children` ou, se não houver, uma `ListaOpcoes`.
 - **EscolherEspecialidade / EscolherUnidade**: carregam dados ativos da API e exibem carregamento, erro e nova tentativa.
@@ -298,7 +299,7 @@ O build gera `manifest.webmanifest`, `sw.js` e `registerSW.js`. Depois da primei
 
 ## 12. Integração com a API
 
-Com `VITE_USE_MOCK=false`, `src/services/authService.js` e `src/services/agendamentoService.js` usam `VITE_API_URL`:
+Com `VITE_USE_MOCK=false`, os serviços de autenticação, agendamento e pré-triagem usam `VITE_API_URL`:
 
 | Função | Requisição | Corpo | Resposta esperada |
 |---|---|---|---|
@@ -311,11 +312,14 @@ Com `VITE_USE_MOCK=false`, `src/services/authService.js` e `src/services/agendam
 | confirmar consulta | `POST {VITE_API_URL}/agendamentos` | `{ disponibilidadeId }` | consulta confirmada e código |
 | minhas consultas | `GET {VITE_API_URL}/agendamentos/me` | — | consultas do paciente autenticado |
 | cancelar consulta | `PATCH {VITE_API_URL}/agendamentos/{id}/cancelar` | — | consulta atualizada |
+| pré-triagem | `POST {VITE_API_URL}/pre-triagens` | `{ descricao, duracao, intensidade, faixaEtaria, informacoesExtras? }` | `{ idPreTriagem, especialidades: [{ id, nome }], nivelPrioridade, resumo, origem, aviso }` |
 | catálogo de exames | `GET {VITE_API_URL}/exames` | — | exames ativos |
 | horários de exame | `GET {VITE_API_URL}/disponibilidades-exame?data=AAAA-MM-DD&clinicaId=...&exameId=...` | — | horários disponíveis |
 | confirmar exame | `POST {VITE_API_URL}/agendamentos-exame` | `{ disponibilidadeId }` | exame confirmado e código |
 
 O endpoint de horários omite disponibilidades que conflitam com consultas confirmadas e que não correspondem aos vínculos ativos de profissional, clínica e especialidade. Se outro usuário ocupar o horário entre a listagem e a confirmação, a API responde com `409 Conflict` e o front atualiza a lista.
+
+A pré-triagem exige autenticação de paciente. Ela apresenta recomendações iniciais, nunca um diagnóstico; o backend usa o fallback por palavras-chave quando a IA externa não está configurada ou falha.
 
 O backend precisa ter o schema de exames aplicado antes de iniciar: execute manualmente `db/exames.sql` no banco local com uma role administrativa. Para inserir um horário local de demonstração de Hemograma, execute também `db/dev_demo_exame.sql`; esse segundo script é opcional e não deve ser aplicado em produção. Nenhum script é executado pelo frontend.
 
@@ -401,7 +405,8 @@ Itens conferidos no código da `main` (commit `9a6c389`):
 - [ ] Área do profissional (minha disponibilidade) e painel do administrador (clínicas, profissionais, especialidades e usuários).
 - [ ] Integração com a API real, substituindo os mocks.
 - [ ] Cache offline de dados e notificações push.
-- [ ] Busca real na Home e Triagem com IA.
+- [ ] Busca real na Home.
+- [x] Pré-triagem conectada ao endpoint autenticado do backend.
 - [ ] 2ª entrega: versão React Native e IA.
 
 ---
