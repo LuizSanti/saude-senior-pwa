@@ -1,0 +1,167 @@
+.pre-triagem {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 104px;
+  background: #f7f8f7;
+}
+
+.pre-triagem-topo {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 106px;
+  padding: 16px 70px 0;
+  color: #fff;
+  background: var(--verde);
+  border-radius: 0 0 17px 17px;
+  box-shadow: 0 4px 4px rgb(0 0 0 / 18%);
+}
+
+.pre-triagem-topo h1 {
+  font-size: 24px;
+  text-align: center;
+}
+
+.pre-triagem-topo button {
+  position: absolute;
+  left: max(16px, calc((100% - 640px) / 2));
+  top: 50%;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  transform: translateY(-30%);
+  cursor: pointer;
+}
+
+.pre-triagem-conteudo {
+  display: grid;
+  gap: 20px;
+  width: min(100% - 36px, 640px);
+  margin: 24px auto 0;
+}
+
+.pre-triagem-introducao,
+.pre-triagem-aviso {
+  color: #344054;
+  line-height: 1.6;
+}
+
+.pre-triagem form,
+.pre-triagem-resultado {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #d6d6d6;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
+}
+
+.pre-triagem form label {
+  display: grid;
+  gap: 8px;
+  color: #183b2c;
+  font-weight: 700;
+}
+
+.pre-triagem form input,
+.pre-triagem form select,
+.pre-triagem form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  color: #1d2939;
+  background: #fff;
+  border: 1px solid #98a2b3;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.pre-triagem form textarea {
+  resize: vertical;
+}
+
+.pre-triagem form button,
+.pre-triagem-resultado li button,
+.pre-triagem-nova {
+  min-height: 48px;
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--verde);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pre-triagem form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.pre-triagem-erro {
+  color: #b42318;
+  line-height: 1.5;
+}
+
+.pre-triagem-resultado h2 {
+  color: var(--verde-escuro);
+  font-size: 24px;
+}
+
+.pre-triagem-resultado h3 {
+  color: #183b2c;
+  font-size: 19px;
+}
+
+.pre-triagem-resultado p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.pre-triagem-prioridade strong {
+  color: #8a1c13;
+}
+
+.pre-triagem-origem {
+  color: #667085;
+  font-size: 14px;
+}
+
+.pre-triagem-resultado ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.pre-triagem-resultado li button {
+  width: 100%;
+  color: var(--verde-escuro);
+  background: #e8f5ed;
+  border: 1px solid #a6d7b8;
+  text-align: left;
+}
+
+.pre-triagem-nova {
+  color: var(--verde-escuro);
+  background: #fff;
+  border: 1px solid var(--verde);
+}
+
+.pre-triagem button:focus-visible,
+.pre-triagem input:focus-visible,
+.pre-triagem select:focus-visible,
+.pre-triagem textarea:focus-visible {
+  outline: 3px solid #1f8ba5;
+  outline-offset: 2px;
+}
