@@ -12,7 +12,12 @@ const FAIXAS_ETARIAS = [
   '75 anos ou mais',
 ]
 
-function PreTriagem({ aoVoltar, aoNavegar, aoSelecionarEspecialidade }) {
+function PreTriagem({
+  aoVoltar,
+  aoNavegar,
+  aoSelecionarEspecialidade,
+  aoVerEspecialidades,
+}) {
   const [descricao, setDescricao] = useState('')
   const [duracao, setDuracao] = useState('')
   const [intensidade, setIntensidade] = useState('')
@@ -93,7 +98,16 @@ function PreTriagem({ aoVoltar, aoNavegar, aoSelecionarEspecialidade }) {
                 </ul>
               </>
             ) : (
-              <p>Não encontramos uma especialidade para sugerir neste momento.</p>
+              <div className="pre-triagem-sem-especialidade">
+                <p>Consulte também o catálogo completo de especialidades:</p>
+                <button
+                  type="button"
+                  className="pre-triagem-nova"
+                  onClick={aoVerEspecialidades}
+                >
+                  Consultar especialidades disponíveis
+                </button>
+              </div>
             )}
             <button
               type="button"

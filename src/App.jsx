@@ -65,6 +65,7 @@ function App() {
               aoSelecionarEspecialidade={(especialidade) =>
                 navigate('/unidade', { state: { especialidade } })
               }
+              aoVerEspecialidades={() => navigate('/especialidade')}
             />
           }
         />
