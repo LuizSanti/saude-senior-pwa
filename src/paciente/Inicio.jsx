@@ -15,6 +15,7 @@ import { buscarPerfilPaciente } from '../services/gestaoService'
 import './Inicio.css'
 
 const USAR_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+const CONSULTAS_DEMONSTRATIVAS_VAZIAS = []
 
 function doisPrimeirosNomes(nome = '') {
   return nome.trim().split(/\s+/).slice(0, 2).join(' ')
@@ -52,7 +53,16 @@ function enderecoClinica(clinica) {
     .join(', ')
 }
 
-function Inicio({ aoNavegar }) {
+function Inicio({
+  aoNavegar,
+  demonstracao = false,
+  consultasDemonstrativas = CONSULTAS_DEMONSTRATIVAS_VAZIAS,
+  mensagemDemonstracao = '',
+  aoBuscar,
+  aoMarcarConsulta,
+  aoMarcarExame,
+  aoAbrirPreTriagem,
+}) {
   const { usuario } = useAuth()
   const navigate = useNavigate()
   const [nomePerfil, setNomePerfil] = useState('')
@@ -63,6 +73,12 @@ function Inicio({ aoNavegar }) {
 
   useEffect(() => {
     let ativa = true
+
+    if (demonstracao) {
+      return () => {
+        ativa = false
+      }
+    }
 
     if (!USAR_MOCK) {
       buscarPerfilPaciente()
@@ -104,14 +120,21 @@ function Inicio({ aoNavegar }) {
     return () => {
       ativa = false
     }
-  }, [])
+  }, [demonstracao, consultasDemonstrativas])
 
+  const consultaExibida = demonstracao
+    ? consultasDemonstrativas
+        .filter((item) => item.status === 'CONFIRMADO')
+        .sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0] || null
+    : consulta
+  const consultaCarregando = demonstracao ? false : carregandoConsulta
   const nomeUsuario = usuario?.nome?.trim()
   const nomeEmail = usuario?.email?.split('@')[0]
-  const nomeExibicao =
-    nomePerfil ||
-    (USAR_MOCK || nomeUsuario !== nomeEmail ? nomeUsuario : '') ||
-    'Paciente'
+  const nomeExibicao = demonstracao
+    ? 'Ana Costa'
+    : nomePerfil ||
+      (USAR_MOCK || nomeUsuario !== nomeEmail ? nomeUsuario : '') ||
+      'Paciente'
 
   return (
     <main className="inicio">
@@ -136,11 +159,23 @@ function Inicio({ aoNavegar }) {
           {erroPerfil}
         </p>
       )}
+      {demonstracao && (
+        <p className="inicio-perfil-aviso" role="note">
+          Modo demonstração: use dados fictícios; agendamentos não são gravados.
+        </p>
+      )}
+      {mensagemDemonstracao && (
+        <p className="inicio-perfil-aviso" role="status">
+          {mensagemDemonstracao}
+        </p>
+      )}
 
       <button
         type="button"
         className="inicio-busca"
-        onClick={() => navigate('/buscar')}
+        onClick={() =>
+          demonstracao ? aoBuscar?.() : navigate('/buscar')
+        }
       >
         <img src={lupaIcone} alt="" className="inicio-busca-lupa" />
         <span className="inicio-busca-texto">Procurar clínica ou especialidade</span>
@@ -151,7 +186,11 @@ function Inicio({ aoNavegar }) {
         <button
           type="button"
           className="inicio-atalho"
-          onClick={() => navigate('/especialidade')}
+          onClick={() =>
+            demonstracao
+              ? aoMarcarConsulta?.()
+              : navigate('/especialidade')
+          }
         >
           <IconePrancheta />
           <span>
@@ -163,7 +202,9 @@ function Inicio({ aoNavegar }) {
         <button
           type="button"
           className="inicio-atalho"
-          onClick={() => navigate('/exames')}
+          onClick={() =>
+            demonstracao ? aoMarcarExame?.() : navigate('/exames')
+          }
         >
           <IconeHospital />
           <span>
@@ -177,7 +218,11 @@ function Inicio({ aoNavegar }) {
       <button
         type="button"
         className="inicio-triagem"
-        onClick={() => navigate('/pre-triagem')}
+        onClick={() =>
+          demonstracao
+            ? aoAbrirPreTriagem?.()
+            : navigate('/pre-triagem')
+        }
       >
         <h2>Pré-triagem</h2>
         <p>Descreva seus sintomas para receber orientação inicial</p>
@@ -188,7 +233,7 @@ function Inicio({ aoNavegar }) {
           Sua Próxima consulta
         </h2>
 
-        {carregandoConsulta ? (
+        {consultaCarregando ? (
           <p className="inicio-vazio" role="status">
             Carregando sua próxima consulta...
           </p>
@@ -199,23 +244,27 @@ function Inicio({ aoNavegar }) {
               Ver consultas
             </button>
           </div>
-        ) : consulta ? (
+        ) : consultaExibida ? (
           <article className="inicio-consulta">
             <span className="inicio-consulta-status">CONFIRMADA</span>
             <div className="inicio-consulta-data">
               <span className="inicio-consulta-mes">
-                {partesDataConsulta(consulta.inicio).mes}
+                {partesDataConsulta(consultaExibida.inicio).mes}
               </span>
               <span className="inicio-consulta-dia">
-                {partesDataConsulta(consulta.inicio).dia}
+                {partesDataConsulta(consultaExibida.inicio).dia}
               </span>
             </div>
             <div className="inicio-consulta-info">
               <h3 className="inicio-consulta-medico">
-                {consulta.profissional?.nome || 'Profissional não informado'}
+                {consultaExibida.profissional?.nome ||
+                  consultaExibida.profissionalNome ||
+                  'Profissional não informado'}
               </h3>
               <p className="inicio-consulta-especialidade">
-                {consulta.especialidade?.nome || 'Especialidade não informada'}
+                {consultaExibida.especialidade?.nome ||
+                  consultaExibida.especialidadeNome ||
+                  'Especialidade não informada'}
               </p>
               <p className="inicio-consulta-hora">
                 <IconeRelogio />
@@ -223,12 +272,17 @@ function Inicio({ aoNavegar }) {
                   hour: '2-digit',
                   minute: '2-digit',
                   timeZone: 'America/Recife',
-                }).format(new Date(consulta.inicio))}
+                }).format(new Date(consultaExibida.inicio))}
               </p>
               <p className="inicio-consulta-local">
-                {consulta.clinica?.nome || 'Unidade não informada'}
+                {consultaExibida.clinica?.nome ||
+                  consultaExibida.clinicaNome ||
+                  'Unidade não informada'}
                 <br />
-                {enderecoClinica(consulta.clinica) || 'Endereço não informado'}
+                {enderecoClinica(consultaExibida.clinica) ||
+                  (demonstracao
+                    ? 'Reserva simulada neste navegador'
+                    : 'Endereço não informado')}
               </p>
             </div>
           </article>
