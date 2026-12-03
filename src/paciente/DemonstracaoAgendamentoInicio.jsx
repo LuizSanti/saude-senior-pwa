@@ -2,19 +2,39 @@ import { useState } from 'react'
 import EscolherEspecialidade from './EscolherEspecialidade'
 import EscolherUnidade from './EscolherUnidade'
 import EscolherProfissional from './EscolherProfissional'
+import Inicio from './Inicio'
+import PreTriagemDemonstrativa from './PreTriagemDemonstrativa'
 import './DemonstracaoAgendamentoInicio.css'
 
 function DemonstracaoAgendamentoInicio() {
   const [etapa, setEtapa] = useState('inicio')
   const [especialidade, setEspecialidade] = useState(null)
+  const [retornoEspecialidade, setRetornoEspecialidade] = useState('inicio')
   const [unidade, setUnidade] = useState(null)
   const [consultas, setConsultas] = useState([])
+  const [mensagemInicio, setMensagemInicio] = useState('')
+
+  if (etapa === 'triagem') {
+    return (
+      <PreTriagemDemonstrativa
+        aoVoltar={() => setEtapa('inicio')}
+        aoAgendar={(opcao) => {
+          setEspecialidade(opcao)
+          setEtapa('unidade')
+        }}
+        aoVerEspecialidades={() => {
+          setRetornoEspecialidade('triagem')
+          setEtapa('especialidade')
+        }}
+      />
+    )
+  }
 
   if (etapa === 'especialidade') {
     return (
       <EscolherEspecialidade
         sandbox
-        aoVoltar={() => setEtapa('inicio')}
+        aoVoltar={() => setEtapa(retornoEspecialidade)}
         aoSelecionar={(opcao) => {
           setEspecialidade(opcao)
           setEtapa('unidade')
@@ -112,30 +132,45 @@ function DemonstracaoAgendamentoInicio() {
   }
 
   return (
-    <main className="demonstracao-agendamento-inicio">
-      <section>
-        <h1>Agendamento demonstrativo</h1>
-        <p>
-          Experimente o fluxo sem fazer login. Profissionais, horários e
-          confirmações são simulados neste navegador; nada será gravado no
-          sistema.
-        </p>
-        <button
-          type="button"
-          className="demonstracao-agendamento-inicio-botao"
-          onClick={() => setEtapa('especialidade')}
-        >
-          Iniciar demonstração
-        </button>
-        <button
-          type="button"
-          className="demonstracao-agendamento-inicio-botao-secundario"
-          onClick={() => setEtapa('consultas')}
-        >
-          Ver consultas agendadas ({consultas.length})
-        </button>
-      </section>
-    </main>
+    <Inicio
+      demonstracao
+      consultasDemonstrativas={consultas}
+      mensagemDemonstracao={mensagemInicio}
+      aoNavegar={(item) => {
+        if (item === 'inicio') {
+          setMensagemInicio('')
+          setEtapa('inicio')
+        }
+        if (item === 'consultas') {
+          setMensagemInicio('')
+          setEtapa('consultas')
+        }
+        if (item === 'perfil') {
+          setMensagemInicio(
+            'O perfil não faz parte desta demonstração pública.'
+          )
+        }
+      }}
+      aoBuscar={() => {
+        setMensagemInicio('')
+        setRetornoEspecialidade('inicio')
+        setEtapa('especialidade')
+      }}
+      aoMarcarConsulta={() => {
+        setMensagemInicio('')
+        setRetornoEspecialidade('inicio')
+        setEtapa('especialidade')
+      }}
+      aoMarcarExame={() =>
+        setMensagemInicio(
+          'O agendamento de exames não está incluído nesta demonstração.'
+        )
+      }
+      aoAbrirPreTriagem={() => {
+        setMensagemInicio('')
+        setEtapa('triagem')
+      }}
+    />
   )
 }
 
