@@ -103,3 +103,77 @@
   color: var(--verde-escuro);
   font-size: 19px;
 }
+
+.demonstracao-triagem {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: start center;
+  padding: 24px;
+  background: #f5f8f6;
+}
+
+.demonstracao-triagem > section {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(21 69 44 / 8%);
+}
+
+.demonstracao-triagem h1,
+.demonstracao-triagem h2 {
+  color: var(--verde);
+}
+
+.demonstracao-triagem p {
+  line-height: 1.6;
+}
+
+.demonstracao-triagem-formulario,
+.demonstracao-triagem-resultado {
+  display: grid;
+  gap: 16px;
+}
+
+.demonstracao-triagem-formulario label {
+  display: grid;
+  gap: 8px;
+  color: #183b2c;
+  font-weight: 700;
+}
+
+.demonstracao-triagem-formulario input,
+.demonstracao-triagem-formulario select,
+.demonstracao-triagem-formulario textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: #1d2939;
+  background: #fff;
+  border: 1px solid #98a2b3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.demonstracao-triagem-formulario textarea {
+  resize: vertical;
+}
+
+.demonstracao-triagem-alerta {
+  padding: 12px;
+  color: #7a271a;
+  background: #fef3f2;
+  border-radius: 8px;
+}
+
+.demonstracao-triagem button:focus-visible,
+.demonstracao-triagem input:focus-visible,
+.demonstracao-triagem select:focus-visible,
+.demonstracao-triagem textarea:focus-visible {
+  outline: 3px solid #1f8ba5;
+  outline-offset: 2px;
+}
