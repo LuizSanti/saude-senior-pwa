@@ -1,35 +1,19 @@
 import { useState } from 'react'
-import { especialidadesMock } from '../services/mocks/agendamento'
+import { especialidadesDemonstrativasMock } from '../services/mocks/agendamento'
 import './DemonstracaoAgendamentoInicio.css'
 
 const RECOMENDACOES = [
   {
-    especialidadeId: 1,
+    especialidadeId: 4,
     termos: ['palpitacao', 'coracao acelerado', 'pressao alta'],
   },
   {
     especialidadeId: 2,
-    termos: ['tosse', 'coriza', 'febre', 'dor de garganta', 'mal estar'],
+    termos: ['espirros', 'coriza', 'nariz entupido', 'rinite'],
   },
   {
-    especialidadeId: 3,
-    termos: ['diabetes', 'glicose', 'tireoide'],
-  },
-  {
-    especialidadeId: 4,
+    especialidadeId: 11,
     termos: ['dor muscular', 'reabilitacao', 'recuperar movimento'],
-  },
-  {
-    especialidadeId: 5,
-    termos: ['acompanhamento do idoso', 'saude do idoso'],
-  },
-  {
-    especialidadeId: 6,
-    termos: ['enxaqueca', 'dor de cabeca', 'tontura', 'formigamento'],
-  },
-  {
-    especialidadeId: 7,
-    termos: ['dor no joelho', 'dor nas costas', 'dor na coluna', 'fratura'],
   },
 ]
 
@@ -92,7 +76,7 @@ function resultadoDemonstrativo(descricao, intensidade) {
   const recomendacao = RECOMENDACOES.find(({ termos }) =>
     termos.some((termo) => texto.includes(termo))
   )
-  const especialidade = especialidadesMock.find(
+  const especialidade = especialidadesDemonstrativasMock.find(
     (item) => item.id === recomendacao?.especialidadeId && item.ativo
   )
 

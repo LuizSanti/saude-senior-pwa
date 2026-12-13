@@ -24,7 +24,16 @@ function EscolherUnidade({
       setErro('')
       try {
         const clinicas = await listarClinicas({ sandbox })
-        if (ativa) setOpcoes(clinicas.filter((item) => item.ativo))
+        if (ativa) {
+          setOpcoes(
+            clinicas.filter(
+              (item) =>
+                item.ativo &&
+                (!sandbox ||
+                  item.especialidadesIds?.includes(especialidade?.id))
+            )
+          )
+        }
       } catch (error) {
         if (ativa) setErro(error.message)
       } finally {
@@ -36,7 +45,7 @@ function EscolherUnidade({
     return () => {
       ativa = false
     }
-  }, [sandbox, tentativa])
+  }, [especialidade?.id, sandbox, tentativa])
 
   return (
     <TelaEscolha

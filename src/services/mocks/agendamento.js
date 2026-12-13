@@ -8,11 +8,38 @@ export const especialidadesMock = [
   { id: 7, nome: 'Ortopedia e Traumatologia', ativo: true },
 ]
 
+export const especialidadesDemonstrativasMock = [
+  { id: 2, nome: 'Alergia respiratória', ativo: true },
+  { id: 4, nome: 'Cardiologia', ativo: true },
+  { id: 11, nome: 'Fisioterapia', ativo: true },
+]
+
 export const clinicasMock = [
   { id: 1, nome: 'Hospital Esperança', ativo: true },
   { id: 2, nome: 'Hospital da Restauração', ativo: true },
   { id: 3, nome: 'UPA Nossa Senhora Terezinha', ativo: true },
   { id: 4, nome: 'Clínica Joana Bezerra', ativo: true },
+]
+
+export const clinicasDemonstrativasMock = [
+  {
+    id: 1,
+    nome: 'US 223 Centro de Reabilitação',
+    ativo: true,
+    especialidadesIds: [11],
+  },
+  {
+    id: 2,
+    nome: 'US 321 Central de Alergologia',
+    ativo: true,
+    especialidadesIds: [2],
+  },
+  {
+    id: 3,
+    nome: 'US 443 UPAE Arruda',
+    ativo: true,
+    especialidadesIds: [4],
+  },
 ]
 
 export const profissionaisMock = [

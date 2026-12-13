@@ -16,6 +16,18 @@ function dataLocalAtual(diasAdicionais = 0) {
   return `${ano}-${mes}-${dia}`
 }
 
+function proximaDataUtil() {
+  const data = new Date()
+  data.setDate(data.getDate() + 1)
+  while (data.getDay() === 0 || data.getDay() === 6) {
+    data.setDate(data.getDate() + 1)
+  }
+  const ano = data.getFullYear()
+  const mes = String(data.getMonth() + 1).padStart(2, '0')
+  const dia = String(data.getDate()).padStart(2, '0')
+  return `${ano}-${mes}-${dia}`
+}
+
 function formatarDataHora(dataHora) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'long',
@@ -33,9 +45,12 @@ function EscolherProfissional({
   aoAgendamentoConfirmado,
   demonstrativo = false,
   sandbox = false,
+  agendaDemonstrativaApi = false,
 }) {
   const [data, setData] = useState(() =>
-    dataLocalAtual(sandbox ? 1 : 0)
+    agendaDemonstrativaApi
+      ? proximaDataUtil()
+      : dataLocalAtual(sandbox ? 1 : 0)
   )
   const [profissionais, setProfissionais] = useState([])
   const [erroProfissionais, setErroProfissionais] = useState('')
@@ -52,6 +67,12 @@ function EscolherProfissional({
   useEffect(() => {
     let ativa = true
 
+    if (agendaDemonstrativaApi) {
+      return () => {
+        ativa = false
+      }
+    }
+
     listarProfissionais({ demonstrativo, sandbox })
       .then((resultado) => {
         if (ativa) setProfissionais(resultado.filter((item) => item.ativo))
@@ -63,7 +84,7 @@ function EscolherProfissional({
     return () => {
       ativa = false
     }
-  }, [demonstrativo, sandbox])
+  }, [agendaDemonstrativaApi, demonstrativo, sandbox])
 
   useEffect(() => {
     let ativa = true
@@ -80,6 +101,7 @@ function EscolherProfissional({
           especialidadeId: especialidade.id,
           demonstrativo,
           sandbox,
+          agendaDemonstrativaApi,
         })
         if (ativa) setDisponibilidades(resultado)
       } catch (error) {
@@ -96,6 +118,7 @@ function EscolherProfissional({
   }, [
     data,
     demonstrativo,
+    agendaDemonstrativaApi,
     especialidade.id,
     sandbox,
     tentativaHorarios,
@@ -116,12 +139,16 @@ function EscolherProfissional({
         aoAgendamentoConfirmado?.({
           ...resultado,
           profissionalNome:
+            disponibilidadeSelecionada.profissionalNome ||
             profissionais.find(
               (profissional) =>
                 profissional.id === resultado.profissionalId
-            )?.nome || 'Profissional selecionado',
-          clinicaNome: unidade.nome,
-          especialidadeNome: especialidade.nome,
+            )?.nome ||
+            'Profissional selecionado',
+          clinicaNome:
+            disponibilidadeSelecionada.clinicaNome || unidade.nome,
+          especialidadeNome:
+            disponibilidadeSelecionada.especialidadeNome || especialidade.nome,
         })
       }
     } catch (error) {
@@ -134,7 +161,13 @@ function EscolherProfissional({
   }
 
   const profissionalPorId = new Map(
-    profissionais.map((profissional) => [profissional.id, profissional])
+    [
+      ...profissionais.map((profissional) => [profissional.id, profissional]),
+      ...disponibilidades.map((horario) => [
+        horario.profissionalId,
+        { id: horario.profissionalId, nome: horario.profissionalNome },
+      ]),
+    ]
   )
 
   if (agendamento) {
@@ -155,7 +188,7 @@ function EscolherProfissional({
               {profissionalPorId.get(agendamento.profissionalId)?.nome ||
                 'Profissional selecionado'}
             </p>
-            <p>{unidade.nome}</p>
+            <p>{disponibilidadeSelecionada.clinicaNome || unidade.nome}</p>
             <p>
               Código de confirmação:{' '}
               <strong>{agendamento.codigoConfirmacao}</strong>
@@ -202,7 +235,7 @@ function EscolherProfissional({
       {demonstrativo && (
         <p className="aviso-agendamento-demonstrativo" role="note">
           {sandbox
-            ? 'Sandbox público: profissionais, horários e reservas são simulados neste navegador.'
+            ? 'Sandbox público: horários demonstrativos vêm da API; a reserva continua simulada neste navegador.'
             : 'Modo demonstrativo: profissionais e horários são sintéticos. As reservas não aparecem nas agendas reais.'}
         </p>
       )}

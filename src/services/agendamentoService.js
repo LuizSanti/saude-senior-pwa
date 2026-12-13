@@ -1,6 +1,8 @@
 import { requisitarApi } from './apiService'
 import {
+  clinicasDemonstrativasMock,
   clinicasMock,
+  especialidadesDemonstrativasMock,
   examesMock,
   especialidadesMock,
   profissionaisMock,
@@ -35,12 +37,14 @@ function consultaMockConflita(disponibilidade) {
 }
 
 export async function listarEspecialidades({ sandbox = false } = {}) {
-  if (USE_MOCK || sandbox) return especialidadesMock
+  if (sandbox) return especialidadesDemonstrativasMock
+  if (USE_MOCK) return especialidadesMock
   return requisitarApi('/especialidades')
 }
 
 export async function listarClinicas({ sandbox = false } = {}) {
-  if (USE_MOCK || sandbox) return clinicasMock
+  if (sandbox) return clinicasDemonstrativasMock
+  if (USE_MOCK) return clinicasMock
   return requisitarApi('/clinicas')
 }
 
@@ -64,7 +68,17 @@ export async function listarDisponibilidades({
   especialidadeId,
   demonstrativo = false,
   sandbox = false,
+  agendaDemonstrativaApi = false,
 }) {
+  if (sandbox && agendaDemonstrativaApi) {
+    const parametros = new URLSearchParams({
+      data,
+      clinicaId: String(clinicaId),
+      especialidadeId: String(especialidadeId),
+    })
+    return requisitarApi(`/disponibilidades/demonstracao?${parametros}`)
+  }
+
   if (USE_MOCK || sandbox) {
     const horario = {
       id: `demo-consulta-${clinicaId}-${especialidadeId}-${data}`,
