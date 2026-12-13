@@ -64,6 +64,7 @@ function DemonstracaoAgendamentoInicio() {
         unidade={unidade}
         demonstrativo
         sandbox
+        agendaDemonstrativaApi
         aoVoltar={() => setEtapa('unidade')}
         aoIrInicio={() => setEtapa('inicio')}
         aoVerConsultas={() => setEtapa('consultas')}

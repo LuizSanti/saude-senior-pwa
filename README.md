@@ -309,6 +309,7 @@ Com `VITE_USE_MOCK=false`, os serviços de autenticação, agendamento e pré-tr
 | unidades e profissionais | `GET {VITE_API_URL}/clinicas`, `GET {VITE_API_URL}/profissionais` | — | listas de unidades e profissionais reais |
 | profissionais demonstrativos | `GET {VITE_API_URL}/profissionais?demonstrativo=true` | — | profissionais marcados para demonstração |
 | horários | `GET {VITE_API_URL}/disponibilidades?data=AAAA-MM-DD&clinicaId=...&especialidadeId=...` | — | horários reais; demonstração usa também `demonstrativo=true` |
+| horários da demonstração pública | `GET {VITE_API_URL}/disponibilidades/demonstracao?data=AAAA-MM-DD&clinicaId=...&especialidadeId=...` | — | somente horários sintéticos demonstrativos; rota pública e somente leitura |
 | confirmar consulta | `POST {VITE_API_URL}/agendamentos` | `{ disponibilidadeId }` | consulta confirmada e código |
 | minhas consultas | `GET {VITE_API_URL}/agendamentos/me` | — | consultas do paciente autenticado |
 | cancelar consulta | `PATCH {VITE_API_URL}/agendamentos/{id}/cancelar` | — | consulta atualizada |
@@ -335,9 +336,9 @@ O backend atual usa `PACIENTE`, `PROFISSIONAL` e `ADMIN`; o front converte `ADMI
 
 No modo real, o agendamento usa o token do paciente autenticado. O backend precisa ter disponibilidade ativa para a data, unidade e especialidade selecionadas, além de vínculos válidos nas tabelas `profissional_clinica`, `profissional_especialidade` e `clinica_especialidade`. Profissionais podem cadastrar períodos futuros pela seção **Agenda**; cada período é dividido em horários de 30 minutos. Sem horários válidos, o front exibe estado vazio e não simula uma confirmação.
 
-Na rota protegida `/demonstracao/agendamento`, um paciente autenticado pode testar o fluxo com profissionais e horários sintéticos carregados da API. A tela identifica o modo demonstrativo. O backend grava essas reservas com a marca de demonstração e as omite das agendas operacionais; a resposta da reserva inclui o código de confirmação. A base precisa ser preparada pelo backend conforme a documentação de `seed_demo.sql`.
+Na rota pública `/demonstracao/agendamento`, o fluxo de triagem é simulado no navegador e a lista de horários vem da rota somente de leitura `/disponibilidades/demonstracao`. A confirmação continua simulada e não grava uma consulta. Configure `VITE_API_URL` no build do frontend, permita a origem publicada em `APP_CORS_ALLOWED_ORIGINS` no backend e prepare horários demonstrativos conforme a documentação de `seed_demo.sql`.
 
-Com `VITE_USE_MOCK=true`, os fluxos de consulta e exame usam dados e horários de demonstração e exibem um código `DEMO`; essas confirmações não são enviadas nem salvas no backend.
+Com `VITE_USE_MOCK=true`, os demais fluxos de consulta e exame usam dados simulados e exibem um código `DEMO`; na demonstração pública de agendamento, os horários ainda são consultados na API demonstrativa, mas a confirmação não é enviada nem salva no backend.
 
 ---
 
